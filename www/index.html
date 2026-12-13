@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis compras a plazo</title>
+<meta name="claude:search" content="Libreta personal para llevar compras con tarjeta de crédito a plazo en colones. Se anota la compra con monto, plazo de 1 a 24 meses, interés mensual y día de pago, y cada mes se registra lo pagado para ver el saldo y los meses que faltan. Cada compra puede llevar el nombre de quien la debe y hay un resumen por persona; la lista es compacta, con buscador, y las compras se pueden editar. Parecida a una hoja de cálculo de deudas.">
+<meta name="theme-color" content="#D6249F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#FFFFFF;--surface:#F5F5F8;--ink:#14162B;--muted:#6F7490;--line:#E7E8EE;--accent:#D6249F;--accent-ink:#FFFFFF;--ok:#12A150;--warn:#E5484D;--seg:#DADCE8;
+box-sizing:border-box;padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141C1E;--surface:#1D282B;--ink:#E7EEEA;--muted:#9AAAAD;--line:#2F3E41;--accent:#F062C0;--accent-ink:#0F1A1D;--ok:#6FC391;--warn:#E58C62;--seg:#2C3A3D}}
+:root[data-theme="dark"]{--bg:#141C1E;--surface:#1D282B;--ink:#E7EEEA;--muted:#9AAAAD;--line:#2F3E41;--accent:#F062C0;--accent-ink:#0F1A1D;--ok:#6FC391;--warn:#E58C62;--seg:#2C3A3D}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:28px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.resumen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.resumen div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.resumen span{display:block;color:var(--muted);font-size:.85rem}
+.resumen strong{font-size:1.25rem}
+.panel,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;min-height:42px}
+button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+button.danger{color:var(--warn)}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.head h3{margin:0;font-size:1.05rem}
+.orig{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.saldo{font-size:1.6rem;font-weight:700;margin:6px 0 2px}
+.saldo small{font-size:.85rem;font-weight:400;color:var(--muted)}
+.segs{display:flex;gap:3px;margin:10px 0}
+.segs i{flex:1;height:10px;border-radius:2px;background:var(--seg)}
+.segs i.on{background:var(--ok)}
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:.92rem;margin:8px 0 12px}
+.datos span{color:var(--muted)}
+.pagar{display:flex;gap:8px;align-items:end}
+.pagar div{flex:1}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details{margin-top:10px;font-size:.92rem}
+summary{cursor:pointer;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+td,th{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line);font-weight:400}
+th{color:var(--muted);font-size:.8rem}
+td:first-child,th:first-child{text-align:left}
+.fin{color:var(--ok);font-weight:700}
+.vacio{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.err{color:var(--warn);font-size:.9rem;margin-top:8px;min-height:1.2em}
+.quien{color:var(--muted);font-size:.92rem;margin-top:2px}
+#personas{margin-top:10px}
+#personas table{margin-top:8px}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px;border-radius:10px}
+.fila small{display:block;color:var(--muted);font-weight:400}
+.fila .der{text-align:right}
+main{padding-bottom:96px}
+h1{font-size:1.9rem;letter-spacing:-.02em}
+h2{font-size:.9rem;color:var(--muted);font-weight:500;margin:32px 0 10px}
+.resumen div,.panel,.card{border:none;border-radius:16px}
+.resumen strong{font-size:1.5rem}
+.fila{border:none;border-radius:14px;background:var(--surface)}
+input,select{border:1px solid transparent;border-radius:10px}
+button{border-radius:999px;border-color:transparent;background:var(--bg)}
+button.main{background:var(--accent)}
+.segs i{height:6px;border-radius:3px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5;padding:12px 22px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.hoja{position:fixed;inset:0;z-index:10;background:rgba(10,15,16,.45);display:flex;align-items:flex-end;justify-content:center}
+.hoja[hidden]{display:none}
+.hoja-in{width:100%;max-width:520px;max-height:92vh;overflow:auto;margin:0;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+@media (min-width:600px){.hoja{align-items:center}.hoja-in{border-radius:20px}}
+:root[data-tono="verde"]{--accent:#0E9F6E;--accent-ink:#FFFFFF}
+:root[data-tono="naranja"]{--accent:#F26B1D;--accent-ink:#FFFFFF}
+:root[data-tono="indigo"]{--accent:#5B4BFF;--accent-ink:#FFFFFF}
+.tonos{display:flex;gap:12px;margin:0 0 4px}
+.tonos button{width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;border:3px solid var(--surface)}
+.tonos button.on{outline:2px solid var(--ink);outline-offset:1px}
+.resumen div:first-child{background:var(--accent);color:var(--accent-ink)}
+.resumen div:first-child span{color:inherit;opacity:.85}
+.cab{width:100%;text-align:left;background:none;padding:0;min-height:0;border-radius:0}
+.cab b{font-size:1.05rem}
+main{position:relative}
+h1{padding-right:48px}
+.tema{position:absolute;top:18px;right:16px;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;font-size:1.05rem;line-height:1;background:var(--surface)}
+</style>
+</head>
+<body>
+<main>
+<button class="tema" id="tema" aria-label="Cambiar a modo oscuro">☾</button>
+<h1>Mis compras a plazo</h1>
+<p class="sub">Cada compra va aparte. Anotas lo que pagas cada mes y la libreta calcula el saldo.</p>
+<div class="resumen" id="resumen"></div>
+<div class="panel" id="personas" hidden></div>
+
+<button class="main fab" id="nueva">+ Nueva compra</button>
+<div class="hoja" id="hoja" hidden>
+<div class="panel hoja-in" role="dialog" aria-label="Nueva compra">
+ <h3 style="margin:0 0 12px">Nueva compra</h3>
+ <div class="grid">
+  <div class="full"><label for="desc">Descripción</label><input id="desc" placeholder="Ej: Celular, supermercado, llantas"></div>
+  <div class="full"><label for="quien">Quién debe esta compra</label><input id="quien" list="nombres" placeholder="Nombre de la persona (opcional)" autocomplete="off"><datalist id="nombres"></datalist></div>
+  <div><label for="monto">Monto (₡)</label><input id="monto" type="number" inputmode="decimal" min="0" step="any" placeholder="100000"></div>
+  <div><label for="plazo">Plazo (meses)</label><select id="plazo"></select></div>
+  <div><label for="tasa">Interés mensual (%)</label><input id="tasa" type="number" inputmode="decimal" min="0" step="any" value="0.33"></div>
+  <div><label for="dia">Día de pago</label><input id="dia" type="number" inputmode="numeric" min="1" max="31" value="15"></div>
+ </div>
+ <div class="err" id="err" role="alert"></div>
+ <div class="acciones"><button class="main" id="agregar">Guardar compra</button><button id="cancelar">Cancelar</button></div>
+</div>
+</div>
+
+<h2>Compras activas</h2>
+<div class="grid" style="margin-bottom:10px"><input id="busca" type="search" placeholder="Buscar por descripción o nombre" aria-label="Buscar compras"><select id="filtro" aria-label="Filtrar por persona"></select></div>
+<div id="activas"></div>
+<h2 id="tpag" hidden>Compras pagadas</h2>
+<div id="pagadas"></div>
+</main>
+<script>
+const KEY='gastos-tarjeta-v1';
+let compras=[];
+try{compras=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){compras=[]}
+let confirmar=null,abierta=null,editando=null,busca='',filtro='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(compras))}catch(e){}};
+const $=id=>document.getElementById(id);
+const r2=n=>Math.round(n*100)/100;
+const fmt=n=>'₡'+Number(r2(n)).toLocaleString('es-CR',{minimumFractionDigits:0,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+const saldo=p=>p.pagos.length?p.pagos[p.pagos.length-1].saldo:p.monto;
+const activa=p=>saldo(p)>0.005;
+const restantes=p=>activa(p)?Math.max(p.plazo-p.pagos.length,1):0;
+const interesMes=p=>saldo(p)*p.tasa/100;
+function cuota(p){
+  const n=restantes(p),S=saldo(p),r=p.tasa/100;
+  if(!n)return 0;
+  return r>0?S*r/(1-Math.pow(1+r,-n)):S/n;
+}
+function proxima(dia){
+  const h=new Date();h.setHours(0,0,0,0);
+  const mk=(y,m)=>new Date(y,m,Math.min(dia,new Date(y,m+1,0).getDate()));
+  let d=mk(h.getFullYear(),h.getMonth());
+  if(d<h)d=mk(h.getFullYear(),h.getMonth()+1);
+  return d.getDate()+' de '+MESES[d.getMonth()];
+}
+
+const sel=$('plazo');
+for(let i=1;i<=24;i++){const o=document.createElement('option');o.value=i;o.textContent=i+(i===1?' mes':' meses');if(i===12)o.selected=true;sel.appendChild(o)}
+
+$('agregar').onclick=()=>{
+  const desc=$('desc').value.trim(),quien=$('quien').value.trim(),monto=parseFloat($('monto').value),
+    plazo=parseInt($('plazo').value,10),tasa=parseFloat($('tasa').value),dia=parseInt($('dia').value,10);
+  const err=$('err');
+  if(!desc){err.textContent='Escribe una descripción para saber de qué es la compra.';return}
+  if(!(monto>0)){err.textContent='El monto debe ser mayor que cero.';return}
+  if(!(tasa>=0)){err.textContent='Escribe el interés mensual (puede ser 0).';return}
+  if(!(dia>=1&&dia<=31)){err.textContent='El día de pago va de 1 a 31.';return}
+  err.textContent='';
+  compras.push({id:Date.now(),desc,quien,monto,plazo,tasa,dia,pagos:[]});
+  save();$('desc').value='';$('monto').value='';cerrarHoja();render();
+};
+
+function fila(p){
+  if(abierta===p.id)return tarjeta(p);
+  const n=restantes(p),a=activa(p);
+  return '<button class="fila" data-abrir="'+p.id+'"><span><b>'+esc(p.desc)+'</b>'+(p.quien?'<small>'+esc(p.quien)+'</small>':'')+'</span><span class="der"><b>'+(a?fmt(saldo(p)):'Pagada')+'</b><small>'+(a?'faltan '+n+(n===1?' mes':' meses'):fmt(p.monto))+'</small></span></button>';
+}
+function recalc(p){let S=p.monto;p.pagos=p.pagos.map(x=>{const int=r2(S*p.tasa/100),pago=Math.min(x.monto,r2(S+int));S=Math.max(r2(S+int-pago),0);return{monto:pago,interes:int,saldo:S}})}
+function formEditar(p){
+  let o='';for(let i=1;i<=24;i++)o+='<option value="'+i+'"'+(i===p.plazo?' selected':'')+'>'+i+(i===1?' mes':' meses')+'</option>';
+  return '<div class="card"><h3 style="margin:0 0 10px">Editar compra</h3><div class="grid">'
+  +'<div class="full"><label for="e-desc">Descripción</label><input id="e-desc" value="'+esc(p.desc)+'"></div>'
+  +'<div class="full"><label for="e-quien">Quién debe</label><input id="e-quien" list="nombres" autocomplete="off" value="'+esc(p.quien||'')+'"></div>'
+  +'<div><label for="e-monto">Monto (₡)</label><input id="e-monto" type="number" inputmode="decimal" step="any" value="'+p.monto+'"></div>'
+  +'<div><label for="e-plazo">Plazo</label><select id="e-plazo">'+o+'</select></div>'
+  +'<div><label for="e-tasa">Interés mensual (%)</label><input id="e-tasa" type="number" inputmode="decimal" step="any" value="'+p.tasa+'"></div>'
+  +'<div><label for="e-dia">Día de pago</label><input id="e-dia" type="number" inputmode="numeric" min="1" max="31" value="'+p.dia+'"></div></div>'
+  +'<div class="err" id="e-err" role="alert"></div>'
+  +'<div class="acciones"><button class="main" data-guardar="'+p.id+'">Guardar cambios</button><button data-cancelaredit="1">Cancelar</button></div>'
+  +(p.pagos.length?'<p class="quien">Los pagos ya anotados se conservan y el saldo se recalcula con los datos nuevos.</p>':'')+'</div>';
+}
+function tarjeta(p){
+  if(editando===p.id)return formEditar(p);
+  const act=activa(p),n=restantes(p),S=saldo(p);
+  const intPag=p.pagos.reduce((a,x)=>a+x.interes,0);
+  const segs=Array.from({length:p.plazo},(_,i)=>'<i class="'+(i<p.pagos.length?'on':'')+'"></i>').join('');
+  const filas=p.pagos.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmt(x.monto)+'</td><td>'+fmt(x.interes)+'</td><td>'+fmt(x.saldo)+'</td></tr>').join('');
+  let h='<div class="card"><button class="head cab" data-cerrar="1" aria-expanded="true"><b>'+esc(p.desc)+'</b><span class="orig">Original '+fmt(p.monto)+' ▴</span></button>'+(p.quien?'<div class="quien">Lo debe: <strong>'+esc(p.quien)+'</strong></div>':'');
+  h+=act?'<div class="saldo">'+fmt(S)+' <small>por pagar</small></div>':'<div class="saldo fin">Pagada</div>';
+  h+='<div class="segs" title="Un cuadro por mes del plazo">'+segs+'</div>';
+  h+='<div class="datos">'
+    +'<div><span>Plazo</span><br>'+p.plazo+' meses · '+p.tasa+'% mensual</div>'
+    +'<div><span>Pagos hechos</span><br>'+p.pagos.length+' de '+p.plazo+'</div>';
+  if(act)h+='<div><span>Meses que faltan</span><br>'+n+'</div>'
+    +'<div><span>Próximo pago</span><br>'+proxima(p.dia)+'</div>'
+    +'<div><span>Interés de este mes</span><br>'+fmt(interesMes(p))+'</div>'
+    +'<div><span>Cuota sugerida</span><br>'+fmt(cuota(p))+'</div>';
+  h+='<div><span>Intereses ya pagados</span><br>'+fmt(intPag)+'</div>'
+    +'<div><span>Quién debe</span><br><input list="nombres" value="'+esc(p.quien||'')+'" data-quien="'+p.id+'" aria-label="Quién debe '+esc(p.desc)+'" style="min-height:34px;padding:4px 8px"></div>'
+    +'<div><span>Día de pago</span><br><input type="number" min="1" max="31" value="'+p.dia+'" data-dia="'+p.id+'" aria-label="Día de pago de '+esc(p.desc)+'" style="min-height:34px;padding:4px 8px"></div></div>';
+  if(act)h+='<div class="pagar"><div><label for="pg'+p.id+'">Pagué este mes (₡)</label><input id="pg'+p.id+'" type="number" inputmode="decimal" min="0" step="any" value="'+r2(cuota(p))+'"></div><button class="main" data-pagar="'+p.id+'">Registrar pago</button></div>';
+  if(p.pagos.length)h+='<details><summary>Historial de pagos</summary><table><tr><th>Mes</th><th>Pagado</th><th>Interés</th><th>Saldo</th></tr>'+filas+'</table></details>';
+  h+='<div class="acciones"><button data-editar="'+p.id+'">Editar compra</button>';
+  if(p.pagos.length)h+='<button data-deshacer="'+p.id+'">Deshacer último pago</button>';
+  h+=confirmar===p.id?'<button class="danger" data-borrar="'+p.id+'">Sí, eliminar esta compra</button><button data-cancelar="1">Cancelar</button>':'<button class="danger" data-pedir="'+p.id+'">Eliminar compra</button>';
+  return h+'</div></div>';
+}
+
+function render(){
+  const act=compras.filter(activa),pag=compras.filter(p=>!activa(p));
+  const nombres=[...new Set(compras.map(p=>p.quien).filter(Boolean))].sort();
+  if(filtro&&!nombres.includes(filtro))filtro='';
+  $('filtro').innerHTML='<option value="">Todas las personas</option>'+nombres.map(n=>'<option value="'+esc(n)+'"'+(n===filtro?' selected':'')+'>'+esc(n)+'</option>').join('');
+  const ok=p=>(!filtro||p.quien===filtro)&&(!busca||(p.desc+' '+(p.quien||'')).toLowerCase().includes(busca.toLowerCase()));
+  const lista=act.filter(ok),lp=pag.filter(ok);
+  const deuda=act.reduce((a,p)=>a+saldo(p),0),prox=act.reduce((a,p)=>a+cuota(p),0);
+  $('resumen').innerHTML='<div><span>Total por pagar</span><strong>'+fmt(deuda)+'</strong></div><div><span>Cuotas sugeridas del mes</span><strong>'+fmt(prox)+'</strong></div>';
+  const por={};act.forEach(p=>{const k=p.quien||'Sin nombre';por[k]=por[k]||{s:0,c:0};por[k].s+=saldo(p);por[k].c+=cuota(p)});
+  const pe=$('personas');pe.hidden=!act.some(p=>p.quien);
+  pe.innerHTML='<strong>Por persona</strong><table><tr><th>Nombre</th><th>Debe</th><th>Cuota del mes</th></tr>'+Object.keys(por).sort().map(k=>'<tr><td>'+esc(k)+'</td><td>'+fmt(por[k].s)+'</td><td>'+fmt(por[k].c)+'</td></tr>').join('')+'</table>';
+  $('nombres').innerHTML=[...new Set(compras.map(p=>p.quien).filter(Boolean))].map(n=>'<option value="'+esc(n)+'">').join('');
+  $('activas').innerHTML=lista.length?lista.map(fila).join(''):'<div class="vacio">'+(act.length?'Ninguna compra coincide con la búsqueda.':'Aún no hay compras activas. Toca “Nueva compra” para guardar la primera.')+'</div>';
+  $('pagadas').innerHTML=lp.map(fila).join('');
+  $('tpag').hidden=!lp.length;
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset,find=id=>compras.find(p=>p.id==id);
+  if(d.pagar){
+    const p=find(d.pagar),m=parseFloat($('pg'+d.pagar).value);
+    if(!(m>0))return;
+    const S=saldo(p),int=r2(S*p.tasa/100),tope=r2(S+int),pago=Math.min(r2(m),tope);
+    p.pagos.push({monto:pago,interes:int,saldo:Math.max(r2(S+int-pago),0)});
+  }else if(d.deshacer){find(d.deshacer).pagos.pop()}
+  else if(d.pedir){confirmar=+d.pedir;render();return}
+  else if(d.cancelar){confirmar=null;render();return}
+  else if(d.borrar){compras=compras.filter(p=>p.id!=d.borrar);confirmar=null}
+  else if(d.abrir){abierta=+d.abrir;confirmar=null;render();return}
+  else if(d.cerrar){abierta=null;confirmar=null;editando=null;render();return}
+  else if(d.editar){editando=+d.editar;render();return}
+  else if(d.cancelaredit){editando=null;render();return}
+  else if(d.guardar){
+    const p=find(d.guardar),g=i=>$('e-'+i).value,err=$('e-err');
+    const desc=g('desc').trim(),monto=parseFloat(g('monto')),plazo=parseInt(g('plazo'),10),tasa=parseFloat(g('tasa')),dia=parseInt(g('dia'),10);
+    if(!desc){err.textContent='Escribe una descripción.';return}
+    if(!(monto>0)){err.textContent='El monto debe ser mayor que cero.';return}
+    if(!(tasa>=0)){err.textContent='Escribe el interés mensual (puede ser 0).';return}
+    if(!(dia>=1&&dia<=31)){err.textContent='El día de pago va de 1 a 31.';return}
+    if(plazo<p.pagos.length){err.textContent='Ya tienes '+p.pagos.length+' pagos anotados, el plazo no puede ser menor.';return}
+    Object.assign(p,{desc,quien:g('quien').trim(),monto,plazo,tasa,dia});recalc(p);editando=null;
+  }
+  else return;
+  save();render();
+});
+document.addEventListener('change',e=>{
+  const q=e.target.dataset&&e.target.dataset.quien;
+  if(q){const p=compras.find(x=>x.id==q);if(p){p.quien=e.target.value.trim();save();render()}return}
+  const id=e.target.dataset&&e.target.dataset.dia;if(!id)return;
+  const v=parseInt(e.target.value,10),p=compras.find(x=>x.id==id);
+  if(p&&v>=1&&v<=31){p.dia=v;save();render()}
+});
+let tema='light';try{tema=localStorage.getItem('gastos-tema')==='dark'?'dark':'light'}catch(e){}
+function aplicarTema(){document.documentElement.setAttribute('data-theme',tema);const b=$('tema');b.textContent=tema==='dark'?'☀':'☾';b.setAttribute('aria-label',tema==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro')}
+$('tema').onclick=()=>{tema=tema==='dark'?'light':'dark';try{localStorage.setItem('gastos-tema',tema)}catch(e){}aplicarTema()};
+aplicarTema();
+const hoja=$('hoja');
+function cerrarHoja(){hoja.hidden=true;$('err').textContent=''}
+$('nueva').onclick=()=>{hoja.hidden=false;$('desc').focus()};
+$('cancelar').onclick=cerrarHoja;
+hoja.addEventListener('click',e=>{if(e.target===hoja)cerrarHoja()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!hoja.hidden)cerrarHoja()});
+$('busca').addEventListener('input',e=>{busca=e.target.value;render()});
+$('filtro').addEventListener('change',e=>{filtro=e.target.value;render()});
+render();
+</script>
+</body>
+</html>

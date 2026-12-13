@@ -1,0 +1,8 @@
+{
+  "appId": "com.personal.compras",
+  "appName": "Compras a plazo",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}
